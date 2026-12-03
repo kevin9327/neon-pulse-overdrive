@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEON PULSE: ROOFTOP OVERDRIVE</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23070914'/%3E%3Cpath d='M10 48 L22 16 L32 38 L42 12 L54 48' fill='none' stroke='%2300F0FF' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='42' cy='12' r='4' fill='%23FFB800'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-bleed AI-generated stage backdrops with smooth CSS crossfade -->
+  <div id="stage-layers" aria-hidden="true">
+    <div id="bg-lobby" class="stage-bg active" style="background-image:url('assets/images/stage_00_lobby.webp')"></div>
+    <div id="bg-sunset" class="stage-bg" style="background-image:url('assets/images/stage_01_sunset.webp')"></div>
+    <div id="bg-midnight" class="stage-bg" style="background-image:url('assets/images/stage_02_midnight.webp')"></div>
+    <div id="bg-overdrive" class="stage-bg" style="background-image:url('assets/images/stage_03_overdrive.webp')"></div>
+    <div class="stage-vignette"></div>
+    <div class="overdrive-frame"></div>
+  </div>
+
+  <!-- 60fps Perspective Highway, Spectrum Visualizer & Particle Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Live Gameplay HUD -->
+  <header id="hud" class="hud hidden">
+    <div class="hud-left">
+      <button id="btn-back" class="hud-btn" title="Back to Stage Select [ESC]">ESC STAGE</button>
+      <div class="hud-track">
+        <span id="hud-track-name" class="hud-track-title">ROOFTOP SUNSET GROOVE</span>
+        <span id="hud-track-meta" class="hud-track-sub">120 BPM · GROOVE</span>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="progress-shell">
+        <div id="hud-progress-fill" class="progress-fill"></div>
+      </div>
+      <div class="hud-time-row">
+        <span id="hud-time">00:00 / 01:04</span>
+        <span id="hud-auto-badge" class="hud-auto hidden">AUTO SHOWCASE</span>
+        <span id="hud-od-badge" class="hud-od hidden">OVERDRIVE 4X</span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="stat-readout">
+        <span class="stat-label">SCORE</span>
+        <span id="hud-score" class="stat-val">000,000</span>
+      </div>
+      <div class="stat-readout">
+        <span class="stat-label">ACCURACY</span>
+        <span id="hud-acc" class="stat-val">100.0%</span>
+      </div>
+      <div class="stat-readout streak-box">
+        <span class="stat-label">STREAK</span>
+        <span id="hud-combo" class="stat-val">0 · 1X</span>
+      </div>
+      <button id="btn-pause" class="hud-btn" title="Pause [P]">PAUSE</button>
+    </div>
+  </header>
+
+  <!-- Floating DJ Subtitles during callouts -->
+  <div id="dj-callout-bar" class="dj-callout hidden">
+    <span class="dj-tag" id="dj-speaker">ELEVEN V4 · DJ</span>
+    <span class="dj-text" id="dj-text"></span>
+  </div>
+
+  <!-- Compact Bottom Arcade Keycap Bar -->
+  <div id="key-bar" class="key-bar hidden">
+    <div class="key-slot lane-0" data-lane="0"><span class="key-cap">D</span></div>
+    <div class="key-slot lane-1" data-lane="1"><span class="key-cap">F</span></div>
+    <div class="key-slot lane-2" data-lane="2"><span class="key-cap">J</span></div>
+    <div class="key-slot lane-3" data-lane="3"><span class="key-cap">K</span></div>
+  </div>
+
+  <!-- Arcade Cabinet Lobby Overlay -->
+  <main id="lobby" class="screen-overlay lobby-screen">
+    <div class="cabinet-frame">
+      <div class="marquee-top">
+        <div class="brand-badge">CHROMA S2 · MUSIC &amp; RHYTHM EDITION</div>
+        <h1 class="game-title">NEON PULSE</h1>
+        <p class="game-subtitle">ROOFTOP OVERDRIVE</p>
+      </div>
+
+      <section class="console-grid">
+        <!-- Left Column: Stage / Track Switcher -->
+        <div class="console-panel">
+          <div class="panel-header">01 / SELECT STAGE</div>
+          <div id="track-list" class="track-selector">
+            <button class="stage-option active" data-track="0">
+              <div class="stage-thumb" style="background-image:url('assets/images/stage_01_sunset.webp')"></div>
+              <div class="stage-info">
+                <div class="stage-line-top">
+                  <span class="stage-num">STAGE 01</span>
+                  <span class="stage-bpm">120 BPM</span>
+                </div>
+                <div class="stage-name">ROOFTOP SUNSET GROOVE</div>
+                <div class="stage-genre">Nu-Disco Electro-Funk · 01:04</div>
+                <div class="stage-best" id="best-track-0">BEST: -- · S/A/B/C</div>
+              </div>
+            </button>
+
+            <button class="stage-option" data-track="1">
+              <div class="stage-thumb" style="background-image:url('assets/images/stage_02_midnight.webp')"></div>
+              <div class="stage-info">
+                <div class="stage-line-top">
+                  <span class="stage-num">STAGE 02</span>
+                  <span class="stage-bpm">128 BPM</span>
+                </div>
+                <div class="stage-name">SKYLINE OVERDRIVE</div>
+                <div class="stage-genre">Midnight Synthwave · 01:08</div>
+                <div class="stage-best" id="best-track-1">BEST: -- · S/A/B/C</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: Difficulty, Calibration & Arcade Launch -->
+        <div class="console-panel">
+          <div class="panel-header">02 / DECK CALIBRATION &amp; MODE</div>
+
+          <div class="control-block">
+            <span class="control-label">DIFFICULTY CHART (SPECTRAL-FLUX GRID)</span>
+            <div id="diff-group" class="diff-row">
+              <button class="diff-btn" data-diff="CHILL">CHILL</button>
+              <button class="diff-btn active" data-diff="GROOVE">GROOVE</button>
+              <button class="diff-btn" data-diff="OVERDRIVE">OVERDRIVE</button>
+            </div>
+          </div>
+
+          <div class="control-block split-row">
+            <label class="toggle-chip" for="chk-autoplay">
+              <input type="checkbox" id="chk-autoplay" />
+              <span>AUTO-PLAY SHOWCASE</span>
+            </label>
+            <label class="toggle-chip" for="chk-sfx">
+              <input type="checkbox" id="chk-sfx" checked />
+              <span>HIT PERCUSSION SFX</span>
+            </label>
+            <label class="toggle-chip" for="chk-voice">
+              <input type="checkbox" id="chk-voice" checked />
+              <span>AI DJ VOICE</span>
+            </label>
+          </div>
+
+          <div class="control-block">
+            <div class="slider-head">
+              <span class="control-label">AUDIO SYNC OFFSET</span>
+              <span id="offset-val" class="offset-readout">0 ms</span>
+            </div>
+            <input type="range" id="offset-slider" min="-100" max="100" step="5" value="0" />
+          </div>
+
+          <div class="launch-area">
+            <button id="btn-start" class="btn-launch">
+              <span>DROP THE NEEDLE</span>
+              <span class="key-hint">SPACE</span>
+            </button>
+            <div class="controls-legend">
+              <span>KEYS: <b>D · F · J · K</b> / CLICK LANES</span>
+              <span>HOLD TRAIL = SUSTAIN · 15X = <b>4X OVERDRIVE</b></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="lobby-credits">
+        <span>MUSIC: GOOGLE FLOW MUSIC (120 / 128 BPM)</span>
+        <span>VOICE: ELEVENLABS ELEVEN V4 + GEMINI TTS</span>
+        <span>ART: NANO BANANA PRO</span>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Pause Modal -->
+  <div id="pause-modal" class="screen-overlay modal-dim hidden">
+    <div class="result-panel compact">
+      <div class="panel-header">SET PAUSED</div>
+      <h2 class="result-title" id="pause-track-title">ROOFTOP SUNSET GROOVE</h2>
+      <div class="result-actions">
+        <button id="btn-resume" class="btn-launch small">RESUME [P]</button>
+        <button id="btn-restart-pause" class="hud-btn big">RESTART SET</button>
+        <button id="btn-quit-pause" class="hud-btn big">STAGE SELECT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage Clear / Results Screen -->
+  <section id="results" class="screen-overlay modal-dim hidden">
+    <div class="result-panel">
+      <div class="panel-header">STAGE COMPLETE</div>
+      <div class="result-hero">
+        <div class="rank-emblem" id="res-rank">S</div>
+        <div class="result-meta">
+          <h2 class="result-title" id="res-title">ROOFTOP SUNSET GROOVE</h2>
+          <div class="result-sub" id="res-sub">GROOVE · 120 BPM</div>
+          <div class="result-score-line">
+            <span id="res-score">000,000</span>
+            <span class="res-new-best hidden" id="res-new-best">NEW RECORD</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-stats-grid">
+        <div class="res-box"><span class="stat-label">ACCURACY</span><b id="res-acc">100.0%</b></div>
+        <div class="res-box"><span class="stat-label">MAX STREAK</span><b id="res-combo">0</b></div>
+        <div class="res-box"><span class="stat-label">PERFECT</span><b id="res-perfect" class="c-gold">0</b></div>
+        <div class="res-box"><span class="stat-label">GREAT / GOOD</span><b id="res-good" class="c-cyan">0</b></div>
+        <div class="res-box"><span class="stat-label">MISS</span><b id="res-miss" class="c-pink">0</b></div>
+      </div>
+
+      <div class="result-actions">
+        <button id="btn-replay" class="btn-launch small">RUN IT BACK</button>
+        <button id="btn-next-track" class="hud-btn big">NEXT STAGE</button>
+        <button id="btn-results-lobby" class="hud-btn big">STAGE SELECT</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="charts.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
